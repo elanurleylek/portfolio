@@ -1,7 +1,10 @@
 import { GithubIcon, LinkedinIcon } from './Icons';
 import { ArrowUp } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function Footer() {
+  const { language } = useLanguage();
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -12,8 +15,8 @@ export default function Footer() {
         {/* Scroll To Top Button */}
         <button
           onClick={scrollToTop}
-          className="p-3 rounded-full glass-card text-accent hover:border-accent/50 hover:scale-110 transition-all duration-300 shadow-lg shadow-accent/5"
-          aria-label="Back to top"
+          className="p-3 rounded-full glass-card text-accent hover:border-accent/50 hover:scale-110 transition-all duration-300 shadow-lg shadow-accent/5 cursor-pointer"
+          aria-label={language === 'tr' ? 'Sayfa Başına Dön' : 'Back to top'}
         >
           <ArrowUp size={18} />
         </button>
@@ -43,10 +46,12 @@ export default function Footer() {
         {/* Copyright */}
         <div className="space-y-1">
           <p className="text-slate-light font-medium text-sm">
-            Ela Nur Leylek · Software Engineer
+            Ela Nur Leylek · {language === 'tr' ? 'Yazılım Mühendisi' : 'Software Engineer'}
           </p>
           <p className="text-slate-dim text-xs font-mono">
-            Designed & Engineered with React, TypeScript & Tailwind CSS
+            {language === 'tr'
+              ? 'React, TypeScript & Tailwind CSS ile Tasarlandı ve Geliştirildi'
+              : 'Designed & Engineered with React, TypeScript & Tailwind CSS'}
           </p>
         </div>
       </div>

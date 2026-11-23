@@ -4,48 +4,35 @@ import { motion } from 'framer-motion';
 export const containerClass = 'w-full max-w-5xl mx-auto px-4 sm:px-6 md:px-8 flex flex-col items-center';
 
 interface SectionHeaderProps {
-  number: string;
   title: string;
   subtitle?: string;
 }
 
-export function SectionHeader({ number, title, subtitle }: SectionHeaderProps) {
+export function SectionHeader({ title, subtitle }: SectionHeaderProps) {
   return (
-    <div className="flex flex-col items-center justify-center text-center mb-12 sm:mb-16 w-full">
-      {/* Badge with number */}
+    <div className="flex flex-col items-center justify-center text-center mb-10 sm:mb-14 w-full">
+      {/* Main Title */}
       <motion.div
         initial={{ opacity: 0, y: 15 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        transition={{ duration: 0.5 }}
-        className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/10 border border-accent/25 text-accent font-mono text-xs mb-4 shadow-sm shadow-accent/10"
-      >
-        <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-        <span>SECTION {number}</span>
-      </motion.div>
-
-      {/* Main Title */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5, delay: 0.1 }}
+        transition={{ duration: 0.4 }}
         className="relative flex flex-col items-center"
       >
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-slate-light via-white to-slate-mid bg-clip-text text-transparent text-center">
+        <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white text-center">
           {title}
         </h2>
-        <div className="h-0.5 w-24 mx-auto mt-4 bg-gradient-to-r from-transparent via-accent/60 to-transparent rounded-full" />
+        <div className="h-1 w-12 mx-auto mt-3 bg-accent rounded-full" />
       </motion.div>
 
-      {/* Optional Subtitle */}
+      {/* Subtitle */}
       {subtitle && (
         <motion.p
-          initial={{ opacity: 0, y: 15 }}
+          initial={{ opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.15 }}
-          className="text-slate-mid text-sm sm:text-base max-w-xl mx-auto mt-3.5 leading-relaxed text-center"
+          transition={{ duration: 0.4, delay: 0.1 }}
+          className="text-slate-mid text-sm sm:text-base max-w-xl mx-auto mt-3 leading-relaxed text-center"
         >
           {subtitle}
         </motion.p>
@@ -64,11 +51,11 @@ export function SectionWrapper({ id, children, className = '' }: SectionWrapperP
   return (
     <motion.section
       id={id}
-      initial={{ opacity: 0, y: 40 }}
+      initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className={`py-20 md:py-28 relative z-10 w-full flex flex-col items-center justify-center ${className}`}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ duration: 0.5, ease: 'easeOut' }}
+      className={`py-16 md:py-24 relative z-10 w-full flex flex-col items-center justify-center scroll-mt-20 md:scroll-mt-24 ${className}`}
     >
       <div className={containerClass}>
         {children}
@@ -79,8 +66,8 @@ export function SectionWrapper({ id, children, className = '' }: SectionWrapperP
 
 export function SectionDivider() {
   return (
-    <div className="relative z-10 py-6 w-full flex justify-center">
-      <div className="section-divider w-full" />
+    <div className="relative z-10 py-4 w-full flex justify-center">
+      <div className="w-full max-w-4xl h-[1px] bg-gradient-to-r from-transparent via-navy-700/60 to-transparent" />
     </div>
   );
 }

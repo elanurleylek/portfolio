@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Copy, Check, Send, Sparkles, FileText } from 'lucide-react';
+import { Copy, Check, Send, FileText } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './Icons';
 import { SectionWrapper, SectionHeader } from './Section';
+import { useLanguage } from '../context/LanguageContext';
 import CvModal from './CvModal';
 
 export default function Contact() {
   const [copied, setCopied] = useState(false);
   const [isCvOpen, setIsCvOpen] = useState(false);
+  const { language } = useLanguage();
   const email = 'elaleylek44@gmail.com';
 
   const handleCopy = () => {
@@ -19,105 +21,97 @@ export default function Contact() {
   return (
     <SectionWrapper id="contact">
       <SectionHeader
-        number="07"
-        title="Get In Touch"
-        subtitle="Have a project in mind, an opportunity to discuss, or just want to say hi?"
+        title={language === 'tr' ? 'İletişim' : 'Contact'}
+        subtitle={
+          language === 'tr'
+            ? 'İş fırsatları, yazılım projeleri veya iş birliği için bana ulaşabilirsiniz.'
+            : 'Feel free to reach out for software projects, career opportunities, or collaborations.'
+        }
       />
 
-      <div className="max-w-2xl mx-auto text-center">
-        {/* Glowing Contact Box */}
+      <div className="max-w-xl mx-auto text-center w-full">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 25 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="glass-card rounded-3xl p-8 sm:p-12 border border-accent/25 shadow-2xl relative overflow-hidden flex flex-col items-center"
+          transition={{ duration: 0.5 }}
+          className="glass-card rounded-2xl p-6 sm:p-10 border border-navy-800 shadow-xl flex flex-col items-center"
         >
-          {/* Top Cosmic Glow */}
-          <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-64 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-accent/10 border border-accent/25 text-accent font-mono text-xs mb-6">
-            <Sparkles size={13} />
-            <span>LET'S CONNECT</span>
-          </div>
-
-          <h3 className="text-3xl sm:text-4xl font-extrabold text-white mb-4 tracking-tight">
-            Let's build something{' '}
-            <span className="bg-gradient-to-r from-cyan-400 via-teal-300 to-accent bg-clip-text text-transparent">
-              extraordinary together.
-            </span>
+          <h3 className="text-xl sm:text-2xl font-bold text-white mb-3">
+            {language === 'tr' ? 'Benimle İletişime Geçin' : 'Get In Touch'}
           </h3>
 
-          <p className="text-slate-mid text-sm sm:text-base mb-8 leading-relaxed max-w-md mx-auto">
-            I am currently open to full-time roles, software projects, and engineering collaborations. Feel free to reach out directly.
+          <p className="text-slate-mid text-sm mb-7 leading-relaxed max-w-md">
+            {language === 'tr'
+              ? 'Yazılım geliştirme pozisyonları ve projeler için e-posta gönderebilir veya özgeçmişimi inceleyebilirsiniz.'
+              : 'I am open to software engineering roles and project collaborations. Feel free to drop an email or view my CV.'}
           </p>
 
           {/* Action Row */}
-          <div className="flex flex-wrap items-center justify-center gap-4 w-full">
+          <div className="flex flex-wrap items-center justify-center gap-3 w-full">
             <a
               href={`mailto:${email}`}
-              className="group inline-flex items-center gap-2.5 px-7 py-3.5 bg-gradient-to-r from-teal-400 to-cyan-500 text-navy-950 font-mono text-sm font-semibold rounded-xl shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/40 hover:scale-[1.02] transition-all duration-300"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-teal-400 to-cyan-500 text-navy-950 font-semibold text-sm rounded-xl hover:shadow-lg hover:shadow-cyan-500/20 hover:scale-[1.02] active:scale-95 transition-all"
               aria-label="Send direct email"
             >
-              <Send size={16} />
-              Say Hello
-              <ArrowUpRight size={15} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              <Send size={15} />
+              <span>{language === 'tr' ? 'E-Posta Gönder' : 'Send Email'}</span>
             </a>
 
             <button
               onClick={() => setIsCvOpen(true)}
-              className="inline-flex items-center gap-2 px-6 py-3.5 glass-card-interactive text-slate-light font-mono text-sm rounded-xl hover:text-accent transition-all duration-300 hover:scale-[1.02] cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 glass-card-interactive text-slate-light font-medium text-sm rounded-xl hover:text-accent hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
               aria-label="View Resume / CV"
             >
-              <FileText size={16} className="text-accent" />
-              <span>Resume / CV</span>
+              <FileText size={15} className="text-accent" />
+              <span>{language === 'tr' ? 'Özgeçmiş (CV)' : 'View Resume'}</span>
             </button>
 
             <button
               onClick={handleCopy}
-              className="inline-flex items-center gap-2 px-6 py-3.5 glass-card-interactive text-slate-light font-mono text-sm rounded-xl hover:text-accent transition-all duration-300 cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 glass-card-interactive text-slate-light font-medium text-sm rounded-xl hover:text-accent hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
               aria-label="Copy email address"
             >
               {copied ? (
                 <>
-                  <Check size={16} className="text-emerald-400" />
-                  <span className="text-emerald-400">Copied!</span>
+                  <Check size={15} className="text-emerald-400" />
+                  <span className="text-emerald-400">{language === 'tr' ? 'Kopyalandı' : 'Copied'}</span>
                 </>
               ) : (
                 <>
-                  <Copy size={16} className="text-accent" />
-                  <span>Copy Email</span>
+                  <Copy size={15} className="text-slate-dim" />
+                  <span>{language === 'tr' ? 'Kopyala' : 'Copy'}</span>
                 </>
               )}
             </button>
           </div>
 
-          {/* Social Links & Direct Email Display */}
-          <div className="mt-10 pt-8 border-t border-navy-700/50 w-full flex flex-col items-center gap-4">
-            <div className="flex items-center justify-center gap-3">
+          {/* Email and Socials */}
+          <div className="mt-8 pt-6 border-t border-navy-800/80 w-full flex flex-col items-center gap-3">
+            <p className="font-mono text-slate-light text-xs sm:text-sm">
+              {email}
+            </p>
+
+            <div className="flex items-center justify-center gap-3 mt-1">
               <a
                 href="https://github.com/elanurleylek"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-3 rounded-xl glass-card text-slate-mid hover:text-accent hover:border-accent/40 transition-all duration-300"
+                className="p-2 rounded-lg glass-card-interactive text-slate-dim hover:text-white transition-all"
                 aria-label="GitHub Profile"
               >
-                <GithubIcon size={19} />
+                <GithubIcon size={17} />
               </a>
               <a
                 href="https://www.linkedin.com/in/elanurleylek"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-3 rounded-xl glass-card text-slate-mid hover:text-accent hover:border-accent/40 transition-all duration-300"
+                className="p-2 rounded-lg glass-card-interactive text-slate-dim hover:text-white transition-all"
                 aria-label="LinkedIn Profile"
               >
-                <LinkedinIcon size={19} />
+                <LinkedinIcon size={17} />
               </a>
             </div>
-
-            <p className="font-mono text-cyan-400/90 text-xs tracking-wider">
-              {email}
-            </p>
           </div>
         </motion.div>
       </div>

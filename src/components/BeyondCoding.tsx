@@ -7,99 +7,77 @@ import {
   KanbanSquare,
   TestTube,
   CheckCircle,
-  Lightbulb,
 } from 'lucide-react';
 import { SectionWrapper, SectionHeader } from './Section';
+import { businessSkillsData } from '../data/portfolio';
+import { useLanguage } from '../context/LanguageContext';
 
-const businessSkillsData = [
-  { name: 'Requirement Analysis', icon: ClipboardList, description: 'Eliciting, structuring, and documenting business and functional specifications' },
-  { name: 'Business Process Analysis', icon: GitBranch, description: 'Mapping complex workflows and pinpointing architectural optimization opportunities' },
-  { name: 'BPMN 2.0 Modeling', icon: Workflow, description: 'Visualizing enterprise business processes using standard notation' },
-  { name: 'SDLC Mastery', icon: Repeat, description: 'End-to-end understanding of software engineering lifecycles and delivery stages' },
-  { name: 'Agile & Scrum', icon: KanbanSquare, description: 'Sprint planning, daily standups, backlog refinement, and iterative delivery' },
-  { name: 'API & Service Testing', icon: TestTube, description: 'RESTful endpoint validation and contract testing with Swagger' },
-  { name: 'Functional QA & Testing', icon: CheckCircle, description: 'Rigorous test case execution, issue tracking, and quality assurance' },
-];
+const iconMap: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
+  'clipboard-list': ClipboardList,
+  'git-branch': GitBranch,
+  'workflow': Workflow,
+  'repeat': Repeat,
+  'kanban': KanbanSquare,
+  'test-tube': TestTube,
+  'check-circle': CheckCircle,
+};
 
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { staggerChildren: 0.08, delayChildren: 0.15 },
+    transition: { staggerChildren: 0.06, delayChildren: 0.1 },
   },
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 25, scale: 0.95 },
+  hidden: { opacity: 0, y: 15 },
   visible: {
     opacity: 1,
     y: 0,
-    scale: 1,
-    transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] as const },
+    transition: { duration: 0.4 },
   },
 };
 
 export default function BeyondCoding() {
+  const { language } = useLanguage();
+
   return (
     <SectionWrapper id="beyond-coding">
       <SectionHeader
-        number="04"
-        title="Beyond Coding"
-        subtitle="Bridging the gap between software development and deep business analysis."
+        title={language === 'tr' ? 'İş Analizi & Süreç Yönetimi' : 'Business Analysis & Process Management'}
+        subtitle={
+          language === 'tr'
+            ? 'Yazılım geliştirme süreçlerini kurumsal iş analizi, BPMN 2.0 modelleme ve kalite testleriyle birleştiriyorum.'
+            : 'Combining software engineering with requirement analysis, BPMN 2.0 process modeling, and quality assurance.'
+        }
       />
 
       <div className="max-w-4xl mx-auto flex flex-col items-center w-full">
-        {/* Centered Message Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="glass-card rounded-3xl p-8 md:p-10 mb-12 border border-navy-700/60 text-center max-w-3xl w-full relative overflow-hidden flex flex-col items-center shadow-2xl"
-        >
-          {/* Ambient Glow */}
-          <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-48 bg-accent/15 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-accent/10 text-accent mb-4 border border-accent/20">
-            <Lightbulb size={24} />
-          </div>
-
-          <h3 className="text-2xl sm:text-3xl font-extrabold text-white mb-3 text-center">
-            I don't just write code —{' '}
-            <span className="bg-gradient-to-r from-teal-300 via-cyan-400 to-accent bg-clip-text text-transparent">
-              I analyze the core business problem.
-            </span>
-          </h3>
-
-          <p className="text-slate-mid text-sm sm:text-base leading-relaxed max-w-xl mx-auto text-center">
-            Grounded by enterprise internship experience at Halkbank, I combine structured requirement elicitation, process modeling, and API validation with modern software engineering.
-          </p>
-        </motion.div>
-
-        {/* Skills Grid - Centered Cards */}
+        {/* Skills Grid */}
         <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
-          className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 w-full"
+          className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full"
         >
           {businessSkillsData.map((skill) => {
-            const Icon = skill.icon;
+            const Icon = iconMap[skill.icon] || ClipboardList;
             return (
               <motion.div
-                key={skill.name}
+                key={skill.name.en}
                 variants={itemVariants}
-                className="glass-card-interactive rounded-2xl p-6 group text-center flex flex-col items-center"
+                className="bg-navy-900/60 rounded-xl p-5 border border-navy-800 hover:border-navy-700 transition-colors text-left flex flex-col"
               >
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-accent/10 text-accent mb-4 group-hover:bg-accent/20 group-hover:scale-110 transition-all duration-300 border border-accent/20">
-                  <Icon size={20} />
+                <div className="w-10 h-10 rounded-lg bg-navy-850 border border-navy-700/80 flex items-center justify-center text-accent mb-3.5">
+                  <Icon size={18} />
                 </div>
-                <h4 className="text-white font-bold text-base mb-2 group-hover:text-accent transition-colors text-center">
-                  {skill.name}
+                <h4 className="text-white font-semibold text-sm mb-1.5">
+                  {skill.name[language]}
                 </h4>
-                <p className="text-slate-mid text-xs sm:text-sm leading-relaxed text-center">
-                  {skill.description}
+                <p className="text-slate-mid text-xs leading-relaxed">
+                  {skill.description[language]}
                 </p>
               </motion.div>
             );

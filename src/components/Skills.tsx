@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { SectionWrapper, SectionHeader } from './Section';
 import { skillCategories } from '../data/portfolio';
+import { useLanguage } from '../context/LanguageContext';
 
 const iconMap: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
   code: Code,
@@ -23,27 +24,31 @@ const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { staggerChildren: 0.1, delayChildren: 0.15 },
+    transition: { staggerChildren: 0.06, delayChildren: 0.1 },
   },
 };
 
 const cardVariants = {
-  hidden: { opacity: 0, y: 30, scale: 0.95 },
+  hidden: { opacity: 0, y: 15 },
   visible: {
     opacity: 1,
     y: 0,
-    scale: 1,
-    transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] as const },
+    transition: { duration: 0.4 },
   },
 };
 
 export default function Skills() {
+  const { language } = useLanguage();
+
   return (
     <SectionWrapper id="skills">
       <SectionHeader
-        number="05"
-        title="Skills & Technologies"
-        subtitle="A comprehensive overview of programming languages, frameworks, GIS engines, and developer tools."
+        title={language === 'tr' ? 'Yetenekler & Teknolojiler' : 'Skills & Technologies'}
+        subtitle={
+          language === 'tr'
+            ? 'Kullandığım programlama dilleri, frameworkler, CBS araçları ve veritabanları.'
+            : 'Programming languages, frameworks, GIS engines, and developer tools I work with.'
+        }
       />
 
       <motion.div
@@ -51,33 +56,30 @@ export default function Skills() {
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true }}
-        className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-4xl mx-auto"
+        className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full max-w-4xl mx-auto"
       >
         {skillCategories.map((category) => {
           const Icon = iconMap[category.icon] || Code;
           return (
             <motion.div
-              key={category.name}
+              key={category.name.en}
               variants={cardVariants}
-              className="glass-card-interactive rounded-2xl p-6 group text-center flex flex-col items-center"
+              className="bg-navy-900/60 rounded-xl p-5 border border-navy-800 flex flex-col text-left"
             >
-              <div className="flex flex-col items-center gap-2 mb-5">
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-accent/10 text-accent border border-accent/20 group-hover:bg-accent/20 transition-all duration-300">
-                  <Icon size={22} />
+              <div className="flex items-center gap-2.5 mb-3.5">
+                <div className="w-8 h-8 rounded-lg bg-navy-850 border border-navy-700/80 flex items-center justify-center text-accent">
+                  <Icon size={16} />
                 </div>
-                <div>
-                  <h3 className="text-white font-bold text-base tracking-tight">{category.name}</h3>
-                  <span className="text-slate-dim font-mono text-[11px]">
-                    {category.skills.length} technologies
-                  </span>
-                </div>
+                <h3 className="text-white font-semibold text-sm">
+                  {category.name[language]}
+                </h3>
               </div>
 
-              <div className="flex flex-wrap justify-center gap-2 mt-auto">
+              <div className="flex flex-wrap gap-1.5 mt-auto">
                 {category.skills.map((skill) => (
                   <span
                     key={skill}
-                    className="tech-tag text-[11px]"
+                    className="px-2.5 py-1 rounded-md text-xs font-mono bg-navy-850 text-slate-light border border-navy-700/80"
                   >
                     {skill}
                   </span>

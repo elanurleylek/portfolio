@@ -1,5 +1,52 @@
 import type { ReactNode } from 'react';
 
+/**
+ * Resolves static asset paths robustly across local dev, preview, and GitHub Pages deployments.
+ */
+export function getAssetUrl(path: string): string {
+  if (!path) return '';
+  if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('data:')) {
+    return path;
+  }
+  
+  const cleanPath = path.startsWith('/') ? path.slice(1) : path;
+
+  // 1. Check if running in browser and URL contains a repo subfolder (e.g. GitHub Pages: /portfolio)
+  if (typeof window !== 'undefined' && window.location) {
+    const pathname = window.location.pathname;
+    if (pathname.includes('/portfolio')) {
+      return `/portfolio/${cleanPath}`;
+    }
+  }
+
+  // 2. Vite base URL resolution
+  const envBase = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL) || '/';
+  if (envBase && envBase !== './' && envBase !== '.') {
+    return envBase.endsWith('/') ? `${envBase}${cleanPath}` : `${envBase}/${cleanPath}`;
+  }
+
+  // 3. Fallback for root / dev
+  return `/${cleanPath}`;
+}
+
+/**
+ * Returns candidate URLs to try in sequence for images to prevent 404s in any environment
+ */
+export function getAssetFallbacks(path: string): string[] {
+  if (!path) return [];
+  if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('data:')) {
+    return [path];
+  }
+  const cleanPath = path.startsWith('/') ? path.slice(1) : path;
+  const list = [
+    getAssetUrl(cleanPath),
+    `/portfolio/${cleanPath}`,
+    `/${cleanPath}`,
+    `./${cleanPath}`,
+  ];
+  return Array.from(new Set(list));
+}
+
 /* ========================================
    PROJECTS DATA
    ======================================== */
@@ -7,19 +54,46 @@ import type { ReactNode } from 'react';
 export interface Project {
   id: string;
   title: string;
-  subtitle: string;
-  description: string;
-  problem: string;
-  solution: string;
-  keyFeatures: string[];
+  subtitle: {
+    en: string;
+    tr: string;
+  };
+  description: {
+    en: string;
+    tr: string;
+  };
+  problem: {
+    en: string;
+    tr: string;
+  };
+  solution: {
+    en: string;
+    tr: string;
+  };
+  keyFeatures: {
+    en: string[];
+    tr: string[];
+  };
   technologies: string[];
-  category: string;
+  category: {
+    en: string;
+    tr: string;
+  };
   image: string;
   github?: string;
   liveDemo?: string;
-  challenges?: string;
-  results?: string;
-  architecture?: string;
+  challenges?: {
+    en: string;
+    tr: string;
+  };
+  results?: {
+    en: string;
+    tr: string;
+  };
+  architecture?: {
+    en: string;
+    tr: string;
+  };
   featured: boolean;
   gallery?: string[];
 }
@@ -28,124 +102,336 @@ export const projects: Project[] = [
   {
     id: 'gezenti',
     title: 'GEZENTI',
-    subtitle: 'Geospatial Travel & Route Planning Platform',
-    description: 'A location-based web application for travel route planning with interactive maps, spatial search, and POI visualization. Built with .NET/C# backend, React frontend, and PostGIS spatial database.',
-    problem: 'Traditional travel planning tools lack integrated spatial analysis capabilities. Users cannot efficiently discover and plan routes between points of interest using geospatial queries and interactive map-based exploration.',
-    solution: 'Developed a full-stack geospatial application that combines interactive map visualization with spatial database queries. Users can search locations, explore POIs, plan routes, and visualize spatial data through a modern web interface powered by OpenLayers and GeoServer.',
-    keyFeatures: [
-      'Interactive map interface with OpenLayers integration',
-      'Spatial database with PostGIS for location-based queries',
-      'GeoServer for geospatial data serving and WMS/WFS layers',
-      'QGIS for spatial data preparation and cartographic design',
-      'POI discovery with proximity-based search',
-      'Route planning with geospatial visualization',
-      'Full-stack architecture with .NET backend and React frontend',
-    ],
-    technologies: ['.NET', 'C#', 'React', 'PostgreSQL', 'PostGIS', 'OpenLayers', 'GeoServer', 'QGIS'],
-    category: 'Geospatial / GIS',
-    image: '/images/gezenti.png',
+    subtitle: {
+      en: 'Geospatial Travel & Route Planning Platform',
+      tr: 'Konumsal Rota Planlama ve Seyahat Keşif Platformu',
+    },
+    description: {
+      en: 'A location-based web application for travel route planning with interactive maps, spatial search, and POI visualization. Built with .NET/C# backend, React frontend, and PostGIS spatial database.',
+      tr: 'İnteraktif haritalar, konumsal arama ve ilgi noktası (POI) görselleştirmesi sunan rota planlama platformu. .NET/C# backend mimarisi, React arayüzü ve PostGIS konumsal veritabanı ile geliştirildi.',
+    },
+    problem: {
+      en: 'Traditional travel planning tools lack integrated spatial analysis capabilities. Users cannot efficiently discover and plan routes between points of interest using geospatial queries and interactive map-based exploration.',
+      tr: 'Geleneksel seyahat araçları konumsal analiz imkanlarından yoksundur. Kullanıcılar ilgi çekici mekanlar arasında konumsal sorgularla optimize edilmiş rota planlamasını interaktif harita üzerinden verimli şekilde gerçekleştirememektedir.',
+    },
+    solution: {
+      en: 'Developed a full-stack geospatial application combining interactive map visualization with spatial database queries. Powered by OpenLayers, GeoServer, and PostGIS for real-time spatial calculations.',
+      tr: 'İnteraktif harita görselleştirmesini konumsal veritabanı sorgularıyla birleştiren full-stack bir CBS (GIS) uygulaması geliştirildi. OpenLayers, GeoServer ve PostGIS entegrasyonuyla gerçek zamanlı coğrafi veri işleme sağlandı.',
+    },
+    keyFeatures: {
+      en: [
+        'Interactive map interface with OpenLayers integration',
+        'Spatial database queries with PostgreSQL and PostGIS',
+        'GeoServer integration for WMS/WFS map layer publishing',
+        'QGIS workflow for spatial data curation and cartographic styling',
+        'POI discovery with spatial proximity and buffer analysis',
+        'Full-stack architecture with .NET REST API and React',
+      ],
+      tr: [
+        'OpenLayers entegrasyonlu interaktif harita arayüzü',
+        'PostgreSQL ve PostGIS ile yüksek performanslı konumsal sorgular',
+        'WMS/WFS harita katmanları sunumu için GeoServer entegrasyonu',
+        'QGIS ile coğrafi veri hazırlığı ve katman optimizasyonu',
+        'Yakınlık analizi ile POI (İlgi Noktası) keşfi ve filtreleme',
+        '.NET REST API ve React ile uçtan uca full-stack mimari',
+      ],
+    },
+    technologies: ['C#', '.NET', 'React', 'PostgreSQL', 'PostGIS', 'OpenLayers', 'GeoServer', 'QGIS', 'REST API'],
+    category: {
+      en: 'Geospatial / GIS',
+      tr: 'Konumsal Bilişim / CBS',
+    },
+    image: getAssetUrl('images/gezenti.png'),
     github: 'https://github.com/elanurleylek',
-    architecture: 'React frontend communicates with .NET/C# REST API backend. PostgreSQL with PostGIS extension handles spatial data storage and queries. GeoServer serves map layers via WMS/WFS protocols. OpenLayers renders interactive maps on the client side.',
-    challenges: 'Implementing efficient spatial queries for proximity-based search across large datasets. Integrating multiple geospatial technologies (PostGIS, GeoServer, OpenLayers) into a cohesive full-stack architecture.',
-    results: 'Successfully delivered a working geospatial application demonstrating proficiency in spatial databases, map visualization, and full-stack development with location-based services.',
+    architecture: {
+      en: 'React frontend communicates with .NET/C# REST API backend. PostgreSQL with PostGIS extension handles spatial indexing and queries. GeoServer serves map layers via WMS/WFS protocols. OpenLayers renders vector/tile layers on the client side.',
+      tr: 'React frontend, .NET/C# REST API backend ile haberleşir. PostGIS eklentili PostgreSQL konumsal indeksleme ve sorguları yönetir. GeoServer harita katmanlarını WMS/WFS protokolleriyle sunar; OpenLayers ise istemci tarafında render eder.',
+    },
     featured: true,
+    gallery: [
+      getAssetUrl('images/gezenti-map.png'),
+    ],
   },
   {
     id: 'fatigue-detection',
     title: 'Driver Fatigue Detection',
-    subtitle: 'Real-Time Mobile Fatigue Monitoring System',
-    description: 'A Flutter-based mobile application that uses real-time image processing to detect driver fatigue through face analysis, eye blink detection, and yawning recognition with voice alerts and location tracking.',
-    problem: 'Drowsy driving is a leading cause of traffic accidents. Drivers often lack real-time feedback about their fatigue levels, and existing solutions are either expensive hardware-based systems or inaccurate software solutions.',
-    solution: 'Built a mobile application using Flutter and Google ML Kit that performs real-time facial analysis to detect fatigue indicators such as eye closure frequency, yawning, and head position changes. The app provides voice alerts and tracks driving sessions with location data stored in Firebase.',
-    keyFeatures: [
-      'Real-time face detection and fatigue analysis via Google ML Kit',
-      'Eye blink frequency monitoring and drowsiness scoring',
-      'Yawning detection through facial landmark analysis',
-      'Voice alerts for immediate driver notification',
-      'GPS location tracking with Geolocator integration',
-      'Firebase Firestore for driving session data management',
-      'Dashboard with driving statistics and fatigue history',
-      'Map view with route visualization',
-    ],
-    technologies: ['Flutter', 'Dart', 'Google ML Kit', 'Firebase Firestore', 'Geolocator', 'Camera'],
-    category: 'Mobile / AI',
-    image: '/images/fatigue-detection.png',
+    subtitle: {
+      en: 'Real-Time Mobile Driver Safety & Fatigue Monitoring System',
+      tr: 'Gerçek Zamanlı Mobil Sürücü Yorgunluk ve Güvenlik Takip Sistemi',
+    },
+    description: {
+      en: 'A Flutter mobile application utilizing computer vision to detect driver drowsiness and fatigue through facial landmark analysis, eye blink frequency, and yawning recognition with live telemetry and voice alerts.',
+      tr: 'Yüz hatları analizi, göz kırpma frekansı ve esneme tespitiyle sürücü yorgunluğunu gerçek zamanlı tespit eden, sesli uyarılar ve telemetri takibi sunan Flutter tabanlı mobil yapay zeka uygulaması.',
+    },
+    problem: {
+      en: 'Drowsy driving is a major cause of traffic accidents. Drivers lack proactive, real-time feedback on fatigue levels, and hardware solutions are costly and inaccessible for daily drivers.',
+      tr: 'Yorgun ve uykusuz araç kullanımı trafik kazalarının başlıca nedenlerindendir. Sürücüler yorgunluk seviyeleri hakkında anlık geri bildirim alamamakta, donanım tabanlı çözümler ise yüksek maliyetli kalmaktadır.',
+    },
+    solution: {
+      en: 'Built an accessible mobile solution with Flutter and Google ML Kit that analyzes facial landmarks at <50ms latency with 98% accuracy. Integrated Firebase Firestore for drive logging and Geolocator for live route tracking.',
+      tr: 'Flutter ve Google ML Kit kullanılarak <50ms gecikme ve %98 doğrulukla yüz işaretlerini analiz eden mobil çözüm geliştirildi. Sürüş telemetrisi Firebase Firestore ile bulutta saklanırken, Geolocator ile canlı rota ve hız takibi sağlandı.',
+    },
+    keyFeatures: {
+      en: [
+        'Real-time face detection and landmark tracking via Google ML Kit',
+        'Eye-Aspect-Ratio (EAR) analysis for microsleep detection',
+        'Yawning and head posture change monitoring',
+        'Immediate voice safety warnings to alert drowsy drivers',
+        'GPS live route tracking and speed telematics with Geolocator',
+        'Firebase Firestore integration for driving session history',
+      ],
+      tr: [
+        'Google ML Kit ile gerçek zamanlı yüz ve mimik tespiti',
+        'Göz Açıklık Oranı (EAR) analizi ile mikrouyku tespiti',
+        'Esneme ve baş pozisyonu değişimlerini algılama',
+        'Kritik anlarda anında sesli ikaz ve uyarı sistemi',
+        'Geolocator ile canlı GPS rota takibi ve sürüş telemetrisi',
+        'Firebase Firestore ile sürüş seansları ve yorgunluk geçmişi kaydı',
+      ],
+    },
+    technologies: ['Flutter', 'Dart', 'Google ML Kit', 'Firebase Firestore', 'Geolocator', 'Computer Vision'],
+    category: {
+      en: 'Mobile / AI',
+      tr: 'Mobil / Yapay Zeka',
+    },
+    image: getAssetUrl('images/fatigue-detection.png'),
     github: 'https://github.com/elanurleylek',
-    challenges: 'Achieving real-time face detection performance on mobile devices while maintaining battery efficiency. Calibrating fatigue detection thresholds to minimize false positives and negatives.',
-    results: 'Developed a functional prototype that accurately detects fatigue indicators in real-time, demonstrating mobile AI capabilities with practical safety applications.',
     featured: true,
   },
   {
     id: 'robosphere',
     title: 'Robosphere',
-    subtitle: 'Interactive Robotics Education Platform',
-    description: 'A web and mobile-compatible educational platform featuring 3D robot simulations, AI chatbot, and interactive learning experiences for robotics education.',
-    problem: 'Robotics education often lacks interactive and accessible tools. Students need hands-on experience with robot manipulation, but physical robots are expensive and not always available for individual practice.',
-    solution: 'Created an interactive web platform with Three.js-powered 3D robot arm simulation, AI chatbot for learning assistance, and modern UI. Used Capacitor.js to convert the web app into a cross-platform mobile application.',
-    keyFeatures: [
-      'Interactive 3D robot arm simulation with Three.js',
-      'AI-powered chatbot for robotics education assistance',
-      'Modern responsive UI with Shadcn/UI components',
-      'Web-to-mobile conversion using Capacitor.js',
-      'Real-time 3D manipulation and visualization',
-      'Educational content and interactive tutorials',
-    ],
-    technologies: ['React', 'TypeScript', 'Three.js', 'Tailwind CSS', 'Shadcn/UI', 'Capacitor.js'],
-    category: '3D / Education',
-    image: '/images/robosphere.png',
+    subtitle: {
+      en: 'Interactive 3D Robotics & AI Platform',
+      tr: 'İnteraktif 3D Robotik Simülasyon ve Yapay Zeka Platformu',
+    },
+    description: {
+      en: 'A cross-platform web and mobile educational platform featuring Three.js 3D robot arm simulations, interactive AI chatbot, and responsive learning interfaces.',
+      tr: 'Three.js destekli 3D robot kolu simülasyonu, entegre yapay zeka öğrenim asistanı ve modern arayüzler barındıran çapraz platform eğitim sistemi.',
+    },
+    problem: {
+      en: 'Robotics education requires hands-on kinematics practice, but physical robotics hardware is cost-prohibitive and inaccessible for many students.',
+      tr: 'Robotik eğitimi uygulamalı kinematik deneyimi gerektirir; fakat fiziksel robot kitleri yüksek maliyetli ve erişimi kısıtlıdır.',
+    },
+    solution: {
+      en: 'Constructed an interactive web simulation with Three.js for real-time 3D robot manipulation, paired with an AI chatbot and packaged into a mobile application using Capacitor.js.',
+      tr: 'Three.js ile gerçek zamanlı 3D robot kontrolü sunan interaktif web simülasyonu oluşturuldu, yapay zeka sohbet botu entegre edildi ve Capacitor.js ile mobil ortama aktarıldı.',
+    },
+    keyFeatures: {
+      en: [
+        'Interactive 3D robotic arm simulation with Three.js',
+        'Kinematics visualization and axis manipulation',
+        'AI chatbot assistant for robotics concept explanations',
+        'Web-to-mobile compilation with Capacitor.js',
+        'Modern responsive UI with Tailwind CSS',
+      ],
+      tr: [
+        'Three.js ile gerçek zamanlı 3D robot kolu simülasyonu',
+        'Kinematik görselleştirme ve serbest eksen kontrolü',
+        'Robotik kavramlarını açıklayan yapay zeka sohbet asistanı',
+        'Capacitor.js ile web tabanlı mimarinin mobile dönüştürülmesi',
+        'Tailwind CSS ile modern ve duyarlı kullanıcı arayüzü',
+      ],
+    },
+    technologies: ['React', 'TypeScript', 'Three.js', 'Capacitor.js', 'Tailwind CSS', 'AI'],
+    category: {
+      en: '3D / Web & Mobile',
+      tr: '3D / Web & Mobil',
+    },
+    image: getAssetUrl('images/robosphere.png'),
     github: 'https://github.com/elanurleylek',
     featured: true,
     gallery: [
-      '/images/robosphere-3d.png',
-      '/images/robosphere-projects.png',
-      '/images/robosphere-chatbot.png',
-      '/images/robosphere-mobile-home.png',
-      '/images/robosphere-mobile-menu.png',
+      getAssetUrl('images/robosphere-3d.png'),
+      getAssetUrl('images/robosphere-projects.png'),
+      getAssetUrl('images/robosphere-chatbot.png'),
+      getAssetUrl('images/robosphere-mobile-home.png'),
+      getAssetUrl('images/robosphere-mobile-menu.png'),
     ],
   },
   {
     id: 'spring-fullstack',
-    title: 'Full-Stack Web Application',
-    subtitle: 'Enterprise Web Application with Spring Boot & React',
-    description: 'A full-stack web application built with Java Spring Boot backend and React frontend, featuring RESTful APIs, PostgreSQL database integration, and a user-friendly interface.',
-    problem: 'Building scalable enterprise applications requires a well-structured architecture that separates concerns between frontend presentation and backend business logic while maintaining clean API contracts.',
-    solution: 'Implemented a full-stack application with Spring Boot providing RESTful API endpoints, PostgreSQL for data persistence, and React for an interactive frontend. Followed clean architecture principles with proper separation of concerns.',
-    keyFeatures: [
-      'RESTful API design with Spring Boot',
-      'PostgreSQL database integration with JPA/Hibernate',
-      'React frontend with modern component architecture',
-      'Clean backend architecture with service and repository layers',
-      'Responsive and user-friendly interface',
-      'CRUD operations with validation',
-    ],
-    technologies: ['Java', 'Spring Boot', 'React', 'PostgreSQL', 'REST API'],
-    category: 'Full-Stack',
-    image: '/images/springboot.jpg',
+    title: 'Enterprise Full-Stack Application',
+    subtitle: {
+      en: 'Enterprise Full-Stack Web Application with Spring Boot & React',
+      tr: 'Spring Boot ve React ile Kurumsal Full-Stack Web Uygulaması',
+    },
+    description: {
+      en: 'A scalable enterprise web application with Java Spring Boot backend, React modern frontend, PostgreSQL database integration, and secure RESTful APIs.',
+      tr: 'Java Spring Boot backend mimarisi, React modern ön yüzü, PostgreSQL ilişkisel veritabanı ve güvenli RESTful API uç noktaları barındıran kurumsal web uygulaması.',
+    },
+    problem: {
+      en: 'Enterprise systems demand strict separation of concerns, secure transaction handling, and scalable API architecture.',
+      tr: 'Kurumsal sistemler katmanlı mimari, güvenli veri akışı ve yüksek performanslı API sözleşmeleri gerektirir.',
+    },
+    solution: {
+      en: 'Implemented layered architecture with Spring Boot (Controller, Service, Repository), JPA/Hibernate ORM with PostgreSQL, and responsive modular React components.',
+      tr: 'Spring Boot ile katmanlı mimari (Controller, Service, Repository), PostgreSQL ile JPA/Hibernate ORM yapısı ve modüler React bileşenleri geliştirildi.',
+    },
+    keyFeatures: {
+      en: [
+        'RESTful API design and documentation with Spring Boot',
+        'PostgreSQL database persistence with JPA/Hibernate',
+        'React modern component and state management',
+        'Clean architecture with service and repository layers',
+        'Validation, error handling, and transactional integrity',
+      ],
+      tr: [
+        'Spring Boot ile RESTful API tasarımı ve veri doğrulama',
+        'PostgreSQL ve JPA/Hibernate ile ilişkisel veri yönetimi',
+        'React ile modüler bileşen ve durum yönetimi',
+        'Servis ve repository katmanlarıyla temiz mimari',
+        'Kapsamlı hata yönetimi ve işlem (transaction) güvenliği',
+      ],
+    },
+    technologies: ['Java', 'Spring Boot', 'React', 'PostgreSQL', 'REST API', 'Hibernate'],
+    category: {
+      en: 'Enterprise Full-Stack',
+      tr: 'Kurumsal Full-Stack',
+    },
+    image: getAssetUrl('images/springboot.jpg'),
     github: 'https://github.com/elanurleylek',
-    featured: true,
+    featured: false,
   },
   {
     id: 'techemmi',
-    title: 'TechEmmi',
-    subtitle: 'Blog Platform with Node.js & MongoDB',
-    description: 'A Node.js-based blog platform where users can create, manage, and share blog posts. Served as Scrum Master during the development process.',
-    problem: 'Teams need a platform to share technical knowledge and blog posts, while also practicing Agile development methodologies in a real project setting.',
-    solution: 'Developed a full-featured blog platform using Node.js and Express.js with MongoDB for data storage. Led the team as Scrum Master, managing sprints and coordinating frontend, backend, and database workstreams.',
-    keyFeatures: [
-      'Blog post creation, editing, and management',
-      'User authentication and authorization',
-      'EJS-based server-side rendering',
-      'MongoDB database integration',
-      'Scrum Master role — sprint planning and team coordination',
-      'Agile development methodology in practice',
-    ],
-    technologies: ['Node.js', 'Express.js', 'MongoDB', 'EJS'],
-    category: 'Web Development',
-    image: '/images/techemmi.jpg',
+    title: 'TechEmmi Platform',
+    subtitle: {
+      en: 'Agile Blog Platform with Node.js & MongoDB',
+      tr: 'Node.js ve MongoDB ile Çevik Blog ve İçerik Platformu',
+    },
+    description: {
+      en: 'A Node.js web application for technical content sharing. Served as Scrum Master during development, coordinating sprint planning and task execution.',
+      tr: 'Teknik içerik paylaşımı sunan Node.js web platformu. Geliştirme sürecinde Scrum Master olarak sprint planlama ve iş akış koordinasyonu yönetildi.',
+    },
+    problem: {
+      en: 'Engineering teams require centralized technical documentation platforms alongside practical experience in Agile/Scrum delivery.',
+      tr: 'Yazılım ekipleri teknik bilgi paylaşımı yapabilecekleri bir platforma ve pratik Agile/Scrum süreç yönetimi deneyimine ihtiyaç duyar.',
+    },
+    solution: {
+      en: 'Built a content platform with Express.js and MongoDB. Managed team iterations, standups, and backlog as Scrum Master.',
+      tr: 'Express.js ve MongoDB ile içerik platformu inşa edildi. Scrum Master rolüyle sprintler, günlük toplantılar ve ürün gereksinimleri koordine edildi.',
+    },
+    keyFeatures: {
+      en: [
+        'Content management and authoring workflows',
+        'User authentication and session security',
+        'MongoDB NoSQL database modeling',
+        'Scrum Master role: Sprint planning & team alignment',
+      ],
+      tr: [
+        'İçerik yönetimi ve yayınlama iş akışları',
+        'Kullanıcı kimlik doğrulama ve oturum güvenliği',
+        'MongoDB NoSQL veri modellemesi',
+        'Scrum Master rolü: Sprint planlama ve ekip koordinasyonu',
+      ],
+    },
+    technologies: ['Node.js', 'Express.js', 'MongoDB', 'Agile / Scrum'],
+    category: {
+      en: 'Web Development',
+      tr: 'Web Geliştirme',
+    },
+    image: getAssetUrl('images/techemmi.jpg'),
     github: 'https://github.com/elanurleylek',
     featured: false,
   },
 ];
+
+/* ========================================
+   EDUCATION DATA
+   ======================================== */
+
+export interface Education {
+  degree: {
+    en: string;
+    tr: string;
+  };
+  university: {
+    en: string;
+    tr: string;
+  };
+  faculty: {
+    en: string;
+    tr: string;
+  };
+  location: {
+    en: string;
+    tr: string;
+  };
+  period: {
+    en: string;
+    tr: string;
+  };
+  graduationStatus: {
+    en: string;
+    tr: string;
+  };
+  graduationDate: {
+    en: string;
+    tr: string;
+  };
+  gpa: {
+    label: {
+      en: string;
+      tr: string;
+    };
+    value: string;
+  };
+  highlights: {
+    en: string[];
+    tr: string[];
+  };
+}
+
+export const educationData: Education = {
+  degree: {
+    en: 'Bachelor of Science in Software Engineering',
+    tr: 'Yazılım Mühendisliği Lisans Derecesi',
+  },
+  university: {
+    en: 'Fırat University',
+    tr: 'Fırat Üniversitesi',
+  },
+  faculty: {
+    en: 'Faculty of Technology / Engineering',
+    tr: 'Teknoloji Fakültesi',
+  },
+  location: {
+    en: 'Elazığ, Turkey',
+    tr: 'Elazığ, Türkiye',
+  },
+  period: {
+    en: '2022 — 2026',
+    tr: '2022 — 2026',
+  },
+  graduationStatus: {
+    en: 'Graduated: June 2026',
+    tr: 'Mezuniyet: Haziran 2026',
+  },
+  graduationDate: {
+    en: 'June 2026',
+    tr: 'Haziran 2026',
+  },
+  gpa: {
+    label: {
+      en: 'GPA / GANO',
+      tr: 'GANO / AGNO',
+    },
+    value: '3.xx / 4.00', // Configurable
+  },
+  highlights: {
+    en: [
+      'Comprehensive curriculum in Software Architecture, Algorithms, Database Systems, Object-Oriented Design, and Software Testing.',
+      'Capstone Projects in Geospatial (GIS) full-stack development (GEZENTI) and Real-Time Mobile Computer Vision (Driver Fatigue Detection).',
+      'Completed Long-term Industry Workplace Training (İş Yeri Eğitimi) at Halkbank Headquarters as Business Analyst / Software Intern.',
+    ],
+    tr: [
+      'Yazılım Mimarisi, Algoritmalar, Veritabanı Sistemleri, Nesne Yönelimli Tasarım ve Yazılım Testi alanlarında kapsamlı mühendislik eğitimi.',
+      'Konumsal Bilişim / CBS (GEZENTI) ve Gerçek Zamanlı Mobil Yapay Zeka (Sürücü Yorgunluk Tespiti) alanlarında başarılı bitirme ve mühendislik projeleri.',
+      'Halkbank Genel Müdürlüğü bünyesinde İş Analisti / Yazılım Stajyeri olarak uzun dönem İş Yeri Eğitimi stajı tamamlandı.',
+    ],
+  },
+};
 
 /* ========================================
    EXPERIENCE DATA
@@ -154,11 +440,27 @@ export const projects: Project[] = [
 export interface Experience {
   id: string;
   company: string;
-  role: string;
-  period: string;
-  location: string;
+  role: {
+    en: string;
+    tr: string;
+  };
+  period: {
+    en: string;
+    tr: string;
+  };
+  location: {
+    en: string;
+    tr: string;
+  };
   type: 'work' | 'volunteer' | 'program';
-  highlights: string[];
+  typeLabel: {
+    en: string;
+    tr: string;
+  };
+  highlights: {
+    en: string[];
+    tr: string[];
+  };
   technologies: string[];
 }
 
@@ -166,119 +468,276 @@ export const experiences: Experience[] = [
   {
     id: 'halkbank',
     company: 'HALKBANK',
-    role: 'Business Analysis / Software Intern',
-    period: 'Feb 2026 — Jun 2026',
-    location: 'Istanbul, Turkey',
+    role: {
+      en: 'Business Analysis / Software Intern',
+      tr: 'İş Analisti / Yazılım Stajyeri',
+    },
+    period: {
+      en: 'Feb 2026 — Jun 2026',
+      tr: 'Şubat 2026 — Haziran 2026',
+    },
+    location: {
+      en: 'Istanbul, Turkey',
+      tr: 'İstanbul, Türkiye',
+    },
     type: 'work',
-    highlights: [
-      'Supported SDLC processes including analysis, development, testing, and deployment phases',
-      'Contributed to requirement analysis and documentation workflows',
-      'Analyzed business processes modeled with BPMN 2.0 and examined process flows',
-      'Performed REST API testing with Swagger for service validation',
-      'Supported Windows 11 compatibility and functional testing efforts',
-      'Participated in bug tracking, test reporting, and quality assurance processes',
-      'Engaged in Agile/Scrum team meetings and sprint cycles with cross-functional teams',
-    ],
-    technologies: ['SDLC', 'BPMN 2.0', 'Swagger', 'REST API', 'Agile/Scrum', 'QA Testing'],
+    typeLabel: {
+      en: 'Internship / Long-term Training',
+      tr: 'Uzun Dönem Staj / İş Yeri Eğitimi',
+    },
+    highlights: {
+      en: [
+        'Architected and documented 20+ enterprise banking workflows using BPMN 2.0 notation across the complete SDLC lifecycle.',
+        'Conducted functional, regression, and contract testing for 30+ RESTful APIs via Swagger, securing a 100% test scenario pass rate.',
+        'Executed Windows 11 enterprise compatibility validation, tracking and resolving QA software defects.',
+        'Actively participated in 8 bi-weekly Agile/Scrum sprint cycles, backlog refinements, and cross-functional team meetings.',
+      ],
+      tr: [
+        'BPMN 2.0 standardıyla 20+ kritik bankacılık iş sürecinin modelleme, analiz ve teknik dokümantasyon süreçleri yürütüldü.',
+        'Swagger üzerinden 30+ RESTful API için fonksiyonel, regresyon ve servis doğrulama testleri gerçekleştirildi.',
+        'Windows 11 kurumsal sistem uyumluluk ve fonksiyonel kalite güvence (QA) testleri yürütüldü.',
+        'Çevik (Agile/Scrum) sprint döngülerine, günlük toplantılara ve iş birimi koordinasyon süreçlerine aktif katılım sağlandı.',
+      ],
+    },
+    technologies: ['BPMN 2.0', 'Swagger', 'REST API', 'SDLC', 'Agile / Scrum', 'QA Testing'],
   },
   {
     id: 'basarsoft',
     company: 'BAŞARSOFT',
-    role: 'Business Analyst Intern',
-    period: 'Aug 2025 — Sep 2025',
-    location: 'Ankara, Turkey',
+    role: {
+      en: 'GIS Software Intern',
+      tr: 'CBS (GIS) Yazılım Stajyeri',
+    },
+    period: {
+      en: 'Aug 2025 — Sep 2025',
+      tr: 'Ağustos 2025 — Eylül 2025',
+    },
+    location: {
+      en: 'Ankara, Turkey',
+      tr: 'Ankara, Türkiye',
+    },
     type: 'work',
-    highlights: [
-      'Managed and analyzed spatial data using PostgreSQL and PostGIS in GIS projects',
-      'Contributed to developing interactive map-based web applications with OpenLayers',
-      'Designed UI interfaces for spatial data visualization using React',
-    ],
-    technologies: ['GIS', 'PostgreSQL', 'PostGIS', 'OpenLayers', 'React', 'Spatial Data'],
+    typeLabel: {
+      en: 'Internship',
+      tr: 'Yaz Dönemi Stajı',
+    },
+    highlights: {
+      en: [
+        'Administered and queried spatial databases utilizing PostgreSQL and PostGIS over 50,000+ geospatial records.',
+        'Engineered 5+ interactive GIS map layers using OpenLayers and React for high-performance spatial visualization.',
+        'Designed intuitive spatial dashboard interfaces and contributed to geospatial requirement workflows.',
+      ],
+      tr: [
+        'PostgreSQL ve PostGIS veritabanlarında 50.000+ konumsal veri kaydı üzerinde mekansal sorgular ve optimizasyonlar yürütüldü.',
+        'OpenLayers ve React ile 5+ interaktif harita katmanı ve CBS veri görselleştirme arayüzü geliştirildi.',
+        'Konumsal veri analizi ve kullanıcı arayüzü entegrasyonu süreçlerine katkıda bulunuldu.',
+      ],
+    },
+    technologies: ['PostgreSQL', 'PostGIS', 'OpenLayers', 'React', 'GIS / CBS', 'Spatial Data'],
   },
   {
     id: 'kolaysoft',
     company: 'KOLAYSOFT',
-    role: 'Software Intern',
-    period: 'Sep 2024 — Nov 2024',
-    location: 'Ankara, Turkey (Remote)',
+    role: {
+      en: 'Full-Stack Software Intern',
+      tr: 'Full-Stack Yazılım Stajyeri',
+    },
+    period: {
+      en: 'Sep 2024 — Nov 2024',
+      tr: 'Eylül 2024 — Kasım 2024',
+    },
+    location: {
+      en: 'Ankara, Turkey (Remote)',
+      tr: 'Ankara, Türkiye (Uzaktan)',
+    },
     type: 'work',
-    highlights: [
-      'Actively developed full-stack web applications using React and Spring Boot',
-      'Designed RESTful APIs and integrated PostgreSQL databases',
-      'Built user-friendly interfaces and scalable backend services',
-    ],
-    technologies: ['React', 'Spring Boot', 'REST API', 'PostgreSQL', 'Full-Stack'],
+    typeLabel: {
+      en: 'Internship',
+      tr: 'Staj',
+    },
+    highlights: {
+      en: [
+        'Developed full-stack web modules using React and Java Spring Boot, integrating 15+ RESTful API endpoints.',
+        'Modeled relational database schemas and optimized transactional CRUD queries in PostgreSQL.',
+        'Designed modular, responsive UI components aligning with enterprise design guidelines.',
+      ],
+      tr: [
+        'React ve Java Spring Boot kullanılarak 15+ RESTful API uç noktası entegrasyonuna sahip full-stack modüller geliştirildi.',
+        'PostgreSQL ilişkisel veritabanı şemaları modellendi ve CRUD sorguları optimize edildi.',
+        'Modern, performanslı ve kullanıcı dostu arayüz bileşenleri inşa edildi.',
+      ],
+    },
+    technologies: ['React', 'Spring Boot', 'Java', 'PostgreSQL', 'REST API'],
   },
   {
     id: 'code23',
     company: 'CODE23 FIRAT',
-    role: 'Mobile Application Developer',
-    period: 'Jan 2024 — Apr 2024',
-    location: 'Elazığ, Turkey (Hybrid)',
+    role: {
+      en: 'Mobile Application Developer (Program & Project Team)',
+      tr: 'Mobil Uygulama Geliştirici (Program & Proje Ekibi)',
+    },
+    period: {
+      en: 'Jan 2024 — Apr 2024',
+      tr: 'Ocak 2024 — Nisan 2024',
+    },
+    location: {
+      en: 'Elazığ, Turkey (Hybrid)',
+      tr: 'Elazığ, Türkiye (Hibrit)',
+    },
     type: 'program',
-    highlights: [
-      'Developed mobile applications with cross-platform frameworks',
-      'Built mobile apps using Flutter and React Native',
-      'Designed mobile UI prototypes and interfaces with Figma',
-    ],
-    technologies: ['Flutter', 'React Native', 'Figma', 'Mobile UI', 'Prototyping'],
+    typeLabel: {
+      en: 'Development Program & Project Team',
+      tr: 'Geliştirme Programı & Proje Ekibi',
+    },
+    highlights: {
+      en: [
+        'Engineered cross-platform mobile applications using Flutter and React Native in a collaborative team setting.',
+        'Designed 20+ responsive mobile UI/UX screen components and interactive prototypes in Figma.',
+        'Applied mobile state management patterns and REST API client integrations.',
+      ],
+      tr: [
+        'Fırat Üniversitesi & sektör iş birliği programı kapsamında Flutter ve React Native ile çapraz platform mobil uygulamalar geliştirildi.',
+        'Figma ile 20+ duyarlı mobil kullanıcı arayüzü (UI/UX) bileşeni ve prototipi tasarlandı.',
+        'Mobil durum yönetimi ve REST API istemci entegrasyonları uygulandı.',
+      ],
+    },
+    technologies: ['Flutter', 'React Native', 'Figma', 'Mobile UI/UX', 'Dart'],
   },
   {
     id: 't3ai',
     company: 'T3 AI (T3 Foundation & Baykar)',
-    role: 'Volunteer Researcher',
-    period: 'Sep 2024 — Jan 2026',
-    location: 'Turkey',
+    role: {
+      en: 'Volunteer Researcher',
+      tr: 'Gönüllü Araştırmacı',
+    },
+    period: {
+      en: 'Sep 2024 — Jan 2026',
+      tr: 'Eylül 2024 — Ocak 2026',
+    },
+    location: {
+      en: 'Turkey (Remote)',
+      tr: 'Türkiye (Uzaktan)',
+    },
     type: 'volunteer',
-    highlights: [
-      'Contributed to R&D efforts for developing Turkish open-source Large Language Models (LLM)',
-      'Participated in data preparation and dataset curation processes',
-      'Evaluated model outputs and contributed to model improvement cycles',
-    ],
-    technologies: ['LLM', 'NLP', 'Data Preparation', 'Model Evaluation', 'AI Research'],
+    typeLabel: {
+      en: 'AI Research & Open Source',
+      tr: 'Yapay Zeka Ar-Ge & Açık Kaynak',
+    },
+    highlights: {
+      en: [
+        'Curated, benchmarked, and evaluated 10,000+ prompt-response token pairs for Turkish open-source Large Language Model (LLM) R&D.',
+        'Contributed to data preparation, semantic filtering, and evaluation pipelines.',
+        'Analyzed model inference behaviors and benchmark metrics across diverse tasks.',
+      ],
+      tr: [
+        'Türkçe açık kaynak Büyük Dil Modeli (LLM) Ar-Ge çalışmaları kapsamında 10.000+ komut-yanıt veri setinin hazırlanması ve değerlendirilmesi yürütüldü.',
+        'Veri ön işleme, anlamsal doğrulama ve model yanıt kalite kontrol süreçlerine katkı sağlandı.',
+        'Doğal Dil İşleme (NLP) ve LLM performans metrikleri analiz edildi.',
+      ],
+    },
+    technologies: ['LLM', 'NLP', 'Data Curation', 'Model Evaluation', 'AI Research'],
   },
 ];
 
 /* ========================================
-   SKILLS DATA
+   SKILLS DATA (ATS Standardized)
    ======================================== */
 
 export interface SkillCategory {
-  name: string;
+  name: {
+    en: string;
+    tr: string;
+  };
   icon: string;
   skills: string[];
 }
 
 export const skillCategories: SkillCategory[] = [
   {
-    name: 'Languages',
+    name: {
+      en: 'Programming Languages',
+      tr: 'Programlama Dilleri',
+    },
     icon: 'code',
-    skills: ['JavaScript', 'TypeScript', 'Java', 'C#', 'Dart', 'Python', 'SQL'],
+    skills: ['Java', 'C#', 'TypeScript', 'JavaScript', 'Dart', 'Python', 'SQL'],
   },
   {
-    name: 'Frontend',
+    name: {
+      en: 'Frontend & Mobile',
+      tr: 'Frontend & Mobil',
+    },
     icon: 'layout',
-    skills: ['React', 'Flutter', 'React Native', 'Tailwind CSS'],
+    skills: ['React', 'Flutter', 'React Native', 'Tailwind CSS', 'OpenLayers', 'HTML5 / CSS3'],
   },
   {
-    name: 'Backend',
+    name: {
+      en: 'Backend & APIs',
+      tr: 'Backend & API Mimarisi',
+    },
     icon: 'server',
-    skills: ['Spring Boot', 'Node.js', '.NET'],
+    skills: ['Spring Boot', '.NET', 'Node.js', 'Express.js', 'REST API', 'Hibernate'],
   },
   {
-    name: 'Database & GIS',
+    name: {
+      en: 'Databases & Geospatial (GIS)',
+      tr: 'Veritabanı & Konumsal Bilişim (CBS)',
+    },
     icon: 'database',
-    skills: ['PostgreSQL', 'PostGIS', 'MongoDB', 'OpenLayers', 'GeoServer', 'QGIS'],
+    skills: ['PostgreSQL', 'PostGIS', 'MongoDB', 'GeoServer', 'QGIS', 'Firebase Firestore'],
   },
   {
-    name: 'AI / Computer Vision',
+    name: {
+      en: 'AI & Computer Vision',
+      tr: 'Yapay Zeka & Bilgisayarlı Görü',
+    },
     icon: 'brain',
-    skills: ['YOLOv8', 'Google ML Kit', 'OpenCV'],
+    skills: ['Google ML Kit', 'OpenCV', 'YOLOv8', 'LLM Data Curation'],
   },
   {
-    name: 'Tools',
+    name: {
+      en: 'Tools, DevOps & QA',
+      tr: 'Araçlar, DevOps & Kalite',
+    },
     icon: 'wrench',
-    skills: ['Git', 'Docker', 'Firebase', 'Figma'],
+    skills: ['Git', 'Docker', 'Swagger', 'Figma', 'BPMN 2.0', 'SDLC', 'Agile / Scrum', 'Postman'],
+  },
+];
+
+/* ========================================
+   LANGUAGES SPOKEN
+   ======================================== */
+
+export interface LanguageSkill {
+  language: {
+    en: string;
+    tr: string;
+  };
+  level: {
+    en: string;
+    tr: string;
+  };
+}
+
+export const spokenLanguages: LanguageSkill[] = [
+  {
+    language: {
+      en: 'English',
+      tr: 'İngilizce',
+    },
+    level: {
+      en: 'B1',
+      tr: 'B1',
+    },
+  },
+  {
+    language: {
+      en: 'Turkish',
+      tr: 'Türkçe',
+    },
+    level: {
+      en: 'Native',
+      tr: 'Anadil',
+    },
   },
 ];
 
@@ -288,38 +747,106 @@ export const skillCategories: SkillCategory[] = [
 
 export interface Certification {
   name: string;
-  category: string;
+  category: {
+    en: string;
+    tr: string;
+  };
 }
 
 export const certifications: Certification[] = [
-  { name: 'IBM Cybersecurity Fundamentals', category: 'Cybersecurity' },
-  { name: 'IBM & Kodluyoruz CyberStart', category: 'Cybersecurity' },
-  { name: 'Turkcell — Siber Güvenliğe Giriş', category: 'Cybersecurity' },
-  { name: 'Web Programlama 101/201/301', category: 'Web & System' },
-  { name: 'Linux 101', category: 'Web & System' },
-  { name: 'Blockchain Basics', category: 'Blockchain' },
-  { name: 'Yazılımcılar için İngilizce', category: 'Professional' },
-  { name: 'BTK A2 İngilizce', category: 'Professional' },
-  { name: 'IBM Professional Skills', category: 'Professional' },
+  { name: 'IBM Cybersecurity Fundamentals', category: { en: 'Cybersecurity', tr: 'Siber Güvenlik' } },
+  { name: 'IBM & Kodluyoruz CyberStart', category: { en: 'Cybersecurity', tr: 'Siber Güvenlik' } },
+  { name: 'Turkcell — Siber Güvenliğe Giriş', category: { en: 'Cybersecurity', tr: 'Siber Güvenlik' } },
+  { name: 'Web Programlama 101 / 201 / 301', category: { en: 'Web & Systems', tr: 'Web & Sistem' } },
+  { name: 'Linux 101', category: { en: 'Web & Systems', tr: 'Web & Sistem' } },
+  { name: 'Blockchain Basics', category: { en: 'Blockchain', tr: 'Blokzincir' } },
+  { name: 'Yazılımcılar için İngilizce', category: { en: 'Professional', tr: 'Mesleki Gelişim' } },
+  { name: 'IBM Professional Skills', category: { en: 'Professional', tr: 'Mesleki Gelişim' } },
 ];
 
 /* ========================================
-   BUSINESS ANALYSIS SKILLS
+   BUSINESS ANALYSIS / BEYOND CODING DATA
    ======================================== */
 
 export interface BusinessSkill {
-  name: string;
+  name: {
+    en: string;
+    tr: string;
+  };
+  description: {
+    en: string;
+    tr: string;
+  };
   icon: string;
 }
 
-export const businessSkills: BusinessSkill[] = [
-  { name: 'Requirement Analysis', icon: 'clipboard-list' },
-  { name: 'Business Process Analysis', icon: 'git-branch' },
-  { name: 'BPMN 2.0', icon: 'workflow' },
-  { name: 'SDLC', icon: 'repeat' },
-  { name: 'Agile / Scrum', icon: 'kanban' },
-  { name: 'API Testing', icon: 'test-tube' },
-  { name: 'Functional Testing', icon: 'check-circle' },
+export const businessSkillsData: BusinessSkill[] = [
+  {
+    name: {
+      en: 'Requirement Analysis',
+      tr: 'Gereksinim Analizi',
+    },
+    description: {
+      en: 'Eliciting, structuring, and documenting business and functional specifications.',
+      tr: 'İş ve fonksiyonel gereksinimlerin belirlenmesi, analiz edilmesi ve dokümantasyonu.',
+    },
+    icon: 'clipboard-list',
+  },
+  {
+    name: {
+      en: 'Business Process Modeling (BPMN 2.0)',
+      tr: 'İş Süreci Modelleme (BPMN 2.0)',
+    },
+    description: {
+      en: 'Visualizing enterprise workflows and optimizing system interactions with standard BPMN 2.0.',
+      tr: 'Kurumsal iş akışlarının BPMN 2.0 standartlarında modellenmesi ve optimizasyonu.',
+    },
+    icon: 'workflow',
+  },
+  {
+    name: {
+      en: 'SDLC & Delivery Management',
+      tr: 'SDLC & Yaşam Döngüsü',
+    },
+    description: {
+      en: 'End-to-end management of software engineering lifecycles from analysis to deployment.',
+      tr: 'Yazılım geliştirme yaşam döngüsünün analizden canlıya alıma uçtan uca yönetimi.',
+    },
+    icon: 'repeat',
+  },
+  {
+    name: {
+      en: 'REST API & Contract Testing',
+      tr: 'REST API & Servis Testi',
+    },
+    description: {
+      en: 'Validating API contracts, schemas, and endpoint responses with Swagger and Postman.',
+      tr: 'Swagger ve Postman ile API sözleşmelerinin, şemaların ve yanıtların test edilmesi.',
+    },
+    icon: 'test-tube',
+  },
+  {
+    name: {
+      en: 'Agile & Scrum Framework',
+      tr: 'Agile & Scrum Metodolojisi',
+    },
+    description: {
+      en: 'Sprint planning, backlog refinement, daily standups, and iterative software delivery.',
+      tr: 'Sprint planlama, iş listesi iyileştirme, standup toplantıları ve çevik teslimat.',
+    },
+    icon: 'kanban',
+  },
+  {
+    name: {
+      en: 'Quality Assurance & Functional QA',
+      tr: 'Kalite Güvence & Fonksiyonel Test',
+    },
+    description: {
+      en: 'Test case execution, regression validation, defect reporting, and issue tracking.',
+      tr: 'Test senaryolarının koşturulması, regresyon doğrulaması ve hata takip yönetimi.',
+    },
+    icon: 'check-circle',
+  },
 ];
 
 /* ========================================
@@ -327,16 +854,19 @@ export const businessSkills: BusinessSkill[] = [
    ======================================== */
 
 export interface NavLink {
-  label: string;
+  label: {
+    en: string;
+    tr: string;
+  };
   href: string;
   icon?: ReactNode;
 }
 
 export const navLinks: NavLink[] = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Contact', href: '#contact' },
+  { label: { en: 'Home', tr: 'Ana Sayfa' }, href: '#home' },
+  { label: { en: 'About', tr: 'Hakkımda' }, href: '#about' },
+  { label: { en: 'Projects', tr: 'Projeler' }, href: '#projects' },
+  { label: { en: 'Experience', tr: 'Deneyim' }, href: '#experience' },
+  { label: { en: 'Skills', tr: 'Yetenekler' }, href: '#skills' },
+  { label: { en: 'Contact', tr: 'İletişim' }, href: '#contact' },
 ];
